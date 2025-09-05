@@ -1,0 +1,22 @@
+stages: #List of stages for jobs , and their order of execution
+   - security
+sast-job: # This job runs in the build stage, which runs first.
+  stage: security
+  image: python:alpine #Alpine Linux with Python
+  script:
+     - apk add nodejs npm
+     - npm install snyk -g #SNYK install
+     - npm install snyk-to-html -g #SNYK-to-HTML install
+     - snyk auth $SNYK_TOKEN
+     - pip install -r backend/requirements.txt
+     - snyk test --command=python3 --json | snyk-to-html -o results-opensource.html #SNYK test
+     - snyk code test --command=python3 --json | snyk-to-html -o results-code.html  #SNYK code test 
+          
+  artifacts:
+         paths:
+         - "/builds/om4u25-group/zap/results-*.html" 
+         access: all
+         expire_in: 30 days
+         when: always
+  
+        
